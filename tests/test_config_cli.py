@@ -1,3 +1,202 @@
-aW1wb3J0IGNvbnRleHRsaWIKaW1wb3J0IGlvCmltcG9ydCBqc29uCmltcG9ydCBvcwppbXBvcnQgc3RhdAppbXBvcnQgdGVtcGZpbGUKaW1wb3J0IHVuaXR0ZXN0CmZyb20gdW5pdHRlc3QubW9jayBpbXBvcnQgcGF0Y2gKCmZyb20gbmFub2NvZGUuY2xpIGltcG9ydCBidWlsZF9wYXJzZXIsIG1haW4KZnJvbSBuYW5vY29kZS5jb25maWcgaW1wb3J0IENvbmZpZywgY29uZmlnX3BhdGgsIGNvbmZpZ19wZXJtaXNzaW9uc193YXJuaW5nLCBsb2FkX2NvbmZpZywgc2F2ZV9jb25maWcKZnJvbSBuYW5vY29kZS5yZXBsIGltcG9ydCBOYW5vQ29kZVJFUEwsIHJvdXRlX3JlcXVlc3QKZnJvbSBuYW5vY29kZS51aSBpbXBvcnQgQ29uc29sZSwgVGhpbmtpbmcKZnJvbSB0ZXN0cy5mYWtlcyBpbXBvcnQgbWFrZV9jb25zb2xlLCBtYWtlX3Bvb2wKCgpjbGFzcyBDb25maWdUZXN0cyh1bml0dGVzdC5UZXN0Q2FzZSk6CiAgICBkZWYgdGVzdF9zYXZlX2FuZF9sb2FkX3JvdW5kdHJpcF93aXRoX293bmVyX29ubHlfcGVybWlzc2lvbnMoc2VsZik6CiAgICAgICAgd2l0aCB0ZW1wZmlsZS5UZW1wb3JhcnlEaXJlY3RvcnkoKSBhcyB0bXA6CiAgICAgICAgICAgIGVudiA9IHsiWERHX0NPTkZJR19IT01FIjogdG1wLCAiT1BFTlJPVVRFUl9BUElfS0VZIjogIiJ9CiAgICAgICAgICAgIHdpdGggcGF0Y2guZGljdChvcy5lbnZpcm9uLCBlbnYsIGNsZWFyPUZhbHNlKToKICAgICAgICAgICAgICAgIGNmZyA9IENvbmZpZyhvcGVucm91dGVyX2FwaV9rZXk9InNlY3JldC1rZXktMTIzIiwgcmVxdWVzdF90aW1lb3V0PTE3KQogICAgICAgICAgICAgICAgcGF0aCA9IHNhdmVfY29uZmlnKGNmZykKICAgICAgICAgICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwocGF0aCwgY29uZmlnX3BhdGgoKSkKICAgICAgICAgICAgICAgIG1vZGUgPSBzdGF0LlNfSU1PREUocGF0aC5zdGF0KCkuc3RfbW9kZSkKICAgICAgICAgICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwobW9kZSwgMG82MDApCiAgICAgICAgICAgICAgICBsb2FkZWQgPSBsb2FkX2NvbmZpZygpCiAgICAgICAgICAgICAgICBzZWxmLmFzc2VydEVxdWFsKGxvYWRlZC5vcGVucm91dGVyX2FwaV9rZXksICJzZWNyZXQta2V5LTEyMyIpCiAgICAgICAgICAgICAgICBzZWxmLmFzc2VydEVxdWFsKGxvYWRlZC5yZXF1ZXN0X3RpbWVvdXQsIDE3KQogICAgICAgICAgICAgICAgc2VsZi5hc3NlcnRJc05vbmUoY29uZmlnX3Blcm1pc3Npb25zX3dhcm5pbmcoKSkKCiAgICAgICAgICAgICAgICBvcy5jaG1vZChwYXRoLCAwbzY0NCkKICAgICAgICAgICAgICAgIHNlbGYuYXNzZXJ0SXNOb3ROb25lKGNvbmZpZ19wZXJtaXNzaW9uc193YXJuaW5nKCkpCgogICAgZGVmIHRlc3RfZW52aXJvbm1lbnRfb3ZlcnJpZGVzX2ZpbGUoc2VsZik6CiAgICAgICAgd2l0aCB0ZW1wZmlsZS5UZW1wb3JhcnlEaXJlY3RvcnkoKSBhcyB0bXA6CiAgICAgICAgICAgIGVudiA9IHsiWERHX0NPTkZJR19IT01FIjogdG1wLCAiT1BFTlJPVVRFUl9BUElfS0VZIjogImVudi1rZXkifQogICAgICAgICAgICB3aXRoIHBhdGNoLmRpY3Qob3MuZW52aXJvbiwgZW52LCBjbGVhcj1GYWxzZSk6CiAgICAgICAgICAgICAgICBzYXZlX2NvbmZpZyhDb25maWcob3BlbnJvdXRlcl9hcGlfa2V5PSJmaWxlLWtleSIpKQogICAgICAgICAgICAgICAgbG9hZGVkID0gbG9hZF9jb25maWcoKQogICAgICAgICAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChsb2FkZWQub3BlbnJvdXRlcl9hcGlfa2V5LCAiZW52LWtleSIpCgogICAgZGVmIHRlc3RfYnJva2VuX2ZpbGVfZmFsbHNfYmFja190b19kZWZhdWx0cyhzZWxmKToKICAgICAgICB3aXRoIHRlbXBmaWxlLlRlbXBvcmFyeURpcmVjdG9yeSgpIGFzIHRtcDoKICAgICAgICAgICAgZW52ID0geyJYREdfQ09ORklHX0hPTUUiOiB0bXAsICJPUEVOUk9VVEVSX0FQSV9LRVkiOiAiIn0KICAgICAgICAgICAgd2l0aCBwYXRjaC5kaWN0KG9zLmVudmlyb24sIGVudiwgY2xlYXI9RmFsc2UpOgogICAgICAgICAgICAgICAgcGF0aCA9IGNvbmZpZ19wYXRoKCkKICAgICAgICAgICAgICAgIHBhdGgucGFyZW50Lm1rZGlyKHBhcmVudHM9VHJ1ZSwgZXhpc3Rfb2s9VHJ1ZSkKICAgICAgICAgICAgICAgIHBhdGgud3JpdGVfdGV4dCgie25vdCBqc29uIiwgZW5jb2Rpbmc9InV0Zi04IikKICAgICAgICAgICAgICAgIGxvYWRlZCA9IGxvYWRfY29uZmlnKCkKICAgICAgICAgICAgICAgIHNlbGYuYXNzZXJ0SXNOb25lKGxvYWRlZC5vcGVucm91dGVyX2FwaV9rZXkpCiAgICAgICAgICAgICAgICBzZWxmLmFzc2VydEVxdWFsKGxvYWRlZC5yZXF1ZXN0X3RpbWVvdXQsIDQ1KQoKICAgIGRlZiB0ZXN0X3JlZGFjdGVkX2hpZGVzX2tleShzZWxmKToKICAgICAgICBjZmcgPSBDb25maWcob3BlbnJvdXRlcl9hcGlfa2V5PSJzZWNyZXQta2V5LTEyMyIpCiAgICAgICAgc2VsZi5hc3NlcnROb3RJbigic2VjcmV0LWtleS0xMjMiLCBqc29uLmR1bXBzKGNmZy5yZWRhY3RlZCgpKSkKCgpjbGFzcyBDbGlUZXN0cyh1bml0dGVzdC5UZXN0Q2FzZSk6CiAgICBkZWYgdGVzdF9hZ2VudHNfY29tbWFuZChzZWxmKToKICAgICAgICBvdXQgPSBpby5TdHJpbmdJTygpCiAgICAgICAgd2l0aCBjb250ZXh0bGliLnJlZGlyZWN0X3N0ZG91dChvdXQpOgogICAgICAgICAgICBjb2RlID0gbWFpbihbImFnZW50cyJdKQogICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwoY29kZSwgMCkKICAgICAgICB0ZXh0ID0gb3V0LmdldHZhbHVlKCkKICAgICAgICBzZWxmLmFzc2VydEluKCI1INCY0Jggw5cgMTAgPSA1MCDQsNCz0LXQvdGC0L7QsiIsIHRleHQpCiAgICAgICAgc2VsZi5hc3NlcnRJbigiMjUg0L/QvtC40YHQutC+0LLQuNC60L7QsiIsIHRleHQpCiAgICAgICAgc2VsZi5hc3NlcnRJbigiMTUg0LDQvdCw0LvQuNGC0LjQutC+0LIiLCB0ZXh0KQogICAgICAgIHNlbGYuYXNzZXJ0SW4oIjEwINC40YHQv9C+0LvQvdC40YLQtdC70LXQuSIsIHRleHQpCgogICAgZGVmIHRlc3RfdmVyc2lvbl9leGl0c196ZXJvKHNlbGYpOgogICAgICAgIG91dCA9IGlvLlN0cmluZ0lPKCkKICAgICAgICB3aXRoIGNvbnRleHRsaWIucmVkaXJlY3Rfc3Rkb3V0KG91dCk6CiAgICAgICAgICAgIHdpdGggc2VsZi5hc3NlcnRSYWlzZXMoU3lzdGVtRXhpdCkgYXMgY3R4OgogICAgICAgICAgICAgICAgbWFpbihbIi0tdmVyc2lvbiJdKQogICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwoY3R4LmV4Y2VwdGlvbi5jb2RlLCAwKQogICAgICAgIHNlbGYuYXNzZXJ0SW4oIjAuMy4zIiwgb3V0LmdldHZhbHVlKCkpCgogICAgZGVmIHRlc3RfaGVscF9leGl0c196ZXJvKHNlbGYpOgogICAgICAgIG91dCA9IGlvLlN0cmluZ0lPKCkKICAgICAgICB3aXRoIGNvbnRleHRsaWIucmVkaXJlY3Rfc3Rkb3V0KG91dCk6CiAgICAgICAgICAgIHdpdGggc2VsZi5hc3NlcnRSYWlzZXMoU3lzdGVtRXhpdCkgYXMgY3R4OgogICAgICAgICAgICAgICAgbWFpbihbIi0taGVscCJdKQogICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwoY3R4LmV4Y2VwdGlvbi5jb2RlLCAwKQogICAgICAgIHNlbGYuYXNzZXJ0SW4oIm5hbm9jb2RlIiwgb3V0LmdldHZhbHVlKCkpCiAgICAgICAgc2VsZi5hc3NlcnRJbigiaW5zdGFsbCIsIG91dC5nZXR2YWx1ZSgpKQoKICAgIGRlZiB0ZXN0X2luc3RhbGxfcGFyc2VyKHNlbGYpOgogICAgICAgIGFyZ3MgPSBidWlsZF9wYXJzZXIoKS5wYXJzZV9hcmdzKAogICAgICAgICAgICBbImluc3RhbGwiLCAiLS1kcnktcnVuIiwgIi0tY2hvaWNlIiwgIjEiLCAiLS12ZXJib3NlIiwgItCh0LrQsNGH0LDQuSIsICLQnNCw0LnQvdC60YDQsNGE0YIiXQogICAgICAgICkKICAgICAgICBzZWxmLmFzc2VydEVxdWFsKGFyZ3MuY29tbWFuZCwgImluc3RhbGwiKQogICAgICAgIHNlbGYuYXNzZXJ0VHJ1ZShhcmdzLmRyeV9ydW4pCiAgICAgICAgc2VsZi5hc3NlcnRUcnVlKGFyZ3MudmVyYm9zZSkKICAgICAgICBzZWxmLmFzc2VydEVxdWFsKGFyZ3MuY2hvaWNlLCAiMSIpCiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChhcmdzLnJlcXVlc3QsIFsi0KHQutCw0YfQsNC5IiwgItCc0LDQudC90LrRgNCw0YTRgiJdKQoKICAgIGRlZiB0ZXN0X25hbm9fYWxpYXNfcGFyc2VyKHNlbGYpOgogICAgICAgIGFyZ3MgPSBidWlsZF9wYXJzZXIoKS5wYXJzZV9hcmdzKFsibmFubyIsICLQodC60LDRh9Cw0LkiLCAi0JzQsNC50L3QutGA0LDRhNGCIl0pCiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChhcmdzLmNvbW1hbmQsICJuYW5vIikKCgpjbGFzcyBGYWtlV29ya2Zsb3c6CiAgICBkZWYgX19pbml0X18oc2VsZik6CiAgICAgICAgc2VsZi5yZXF1ZXN0cyA9IFtdCgogICAgZGVmIHJ1bihzZWxmLCB0ZXh0KToKICAgICAgICBzZWxmLnJlcXVlc3RzLmFwcGVuZCh0ZXh0KQogICAgICAgIHJldHVybiAwCgoKY2xhc3MgUmVwbFRlc3RzKHVuaXR0ZXN0LlRlc3RDYXNlKToKICAgIGRlZiB0ZXN0X3JvdXRlX3JlcXVlc3RfY2hvb3Nlc19hc2tfb3JfaW5zdGFsbChzZWxmKToKICAgICAgICBzZWxmLmFzc2VydEVxdWFsKHJvdXRlX3JlcXVlc3QoItCh0LrQsNGH0LDQuSDQvNC90LUg0JzQsNC50L3QutGA0LDRhNGCIiksICJpbnN0YWxsIikKICAgICAgICBzZWxmLmFzc2VydEVxdWFsKHJvdXRlX3JlcXVlc3QoItC/0L7RgdGC0LDQstGMINGC0LXQu9C10LPRgyDQv9C2IiksICJpbnN0YWxsIikKICAgICAgICBzZWxmLmFzc2VydEVxdWFsKHJvdXRlX3JlcXVlc3QoItGC0LXQu9C10LPQsCIpLCAiaW5zdGFsbCIpCiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChyb3V0ZV9yZXF1ZXN0KCLRh9GC0L4g0YLQsNC60L7QtSBMaW51eD8iKSwgImFzayIpCiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChyb3V0ZV9yZXF1ZXN0KCLQutCw0Log0YPRgdGC0LDQvdC+0LLQuNGC0YwgZmlyZWZveCIpLCAiYXNrIikKICAgICAgICBzZWxmLmFzc2VydEVxdWFsKHJvdX
-[1 lines (1801 chars) cut. The tool already ran. To read them: read_tool_output {"id":"p-H8Fl71KOs","field":"stdout","offset":6538}]
-1bnQoIuKdryAiKSwgNCkKCiAgICBkZWYgdGVzdF9yZXBsX2NsZWFyX3Jlc2V0c19kaWFsb2dfaGlzdG9yeShzZWxmKToKICAgICAgICBwb29sLCBwcm92aWRlciA9IG1ha2VfcG9vbCgKICAgICAgICAgICAgdW5pcXVlPTEsIHJlc3BvbmRlcj1sYW1iZGEgbW9kZWwsIG1lc3NhZ2VzOiAi0J7RgtCy0LXRgi4iCiAgICAgICAgKQogICAgICAgIGNvbnNvbGUsIG91dCwgZXJyID0gbWFrZV9jb25zb2xlKCJcbtCf0LXRgNCy0YvQuVxuL2NsZWFyXG7QktGC0L7RgNC+0Llcbi9leGl0XG4iKQogICAgICAgIE5hbm9Db2RlUkVQTChDb25maWcoKSwgY29uc29sZSwgcG9vbD1wb29sKS5ydW4oKQogICAgICAgIHNlY29uZF9tZXNzYWdlcyA9IHByb3ZpZGVyLmNhbGxzWzFdWzFdCiAgICAgICAgcm9sZXNfY29udGVudHMgPSBbKG1bInJvbGUiXSwgbVsiY29udGVudCJdKSBmb3IgbSBpbiBzZWNvbmRfbWVzc2FnZXNdCiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChyb2xlc19jb250ZW50c1swXVswXSwgInN5c3RlbSIpCiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChyb2xlc19jb250ZW50c1stMV0sICgidXNlciIsICLQktGC0L7RgNC+0LkiKSkKICAgICAgICBzZWxmLmFzc2VydEZhbHNlKGFueSgi0J/QtdGA0LLRi9C5IiBpbiBjb250ZW50IGZvciBfcm9sZSwgY29udGVudCBpbiByb2xlc19jb250ZW50cykpCgogICAgZGVmIHRlc3RfcmVwbF9zaG93c190aGlua2luZ19pbmRpY2F0b3JfYW5kX21pbmlfbG9nKHNlbGYpOgogICAgICAgIHBvb2wsIF9wcm92aWRlciA9IG1ha2VfcG9vbCh1bmlxdWU9MSwgcmVzcG9uZGVyPWxhbWJkYSBtb2RlbCwgbWVzc2FnZXM6ICLQntGC0LLQtdGCLiIpCiAgICAgICAgY29uc29sZSwgb3V0LCBlcnIgPSBtYWtlX2NvbnNvbGUoIlxu0J/RgNC40LLQtdGCXG4vZXhpdFxuIikKICAgICAgICBjb2RlID0gTmFub0NvZGVSRVBMKENvbmZpZygpLCBjb25zb2xlLCBwb29sPXBvb2wpLnJ1bigpCiAgICAgICAgdGV4dCA9IG91dC5nZXR2YWx1ZSgpCiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChjb2RlLCAwLCBlcnIuZ2V0dmFsdWUoKSArIHRleHQpCiAgICAgICAgc2VsZi5hc3NlcnRJbigidGhpbmtpbmcg4qCLIiwgdGV4dCkKICAgICAgICBzZWxmLmFzc2VydEluKCLQktC+0L/RgNC+0YEg0JjQmDogwqvQn9GA0LjQstC10YLCuyIsIHRleHQpCiAgICAgICAgc2VsZi5hc3NlcnRJbigi0J7RgtCy0LXRgiDQvtGCICIsIHRleHQpCiAgICAgICAgc2VsZi5hc3NlcnRUcnVlKGFueSgi0JLQvtC/0YDQvtGBINCY0JgiIGluIGxpbmUgZm9yIGxpbmUgaW4gY29uc29sZS5sb2dfbGluZXMpKQoKCmNsYXNzIFRoaW5raW5nVGVzdHModW5pdHRlc3QuVGVzdENhc2UpOgogICAgZGVmIHRlc3Rfc3RhdGljX2xpbmVfd2l0aG91dF9jb2xvcihzZWxmKToKICAgICAgICBvdXQgPSBpby5TdHJpbmdJTygpCiAgICAgICAgY29uc29sZSA9IENvbnNvbGUoaW5wPWlvLlN0cmluZ0lPKCksIG91dD1vdXQsIGVycj1pby5TdHJpbmdJTygpLCBjb2xvcj1GYWxzZSkKICAgICAgICB3aXRoIFRoaW5raW5nKGNvbnNvbGUpOgogICAgICAgICAgICBwYXNzCiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChvdXQuZ2V0dmFsdWUoKSwgIiAgdGhpbmtpbmcg4qCLXG4iKQogICAgICAgIHNlbGYuYXNzZXJ0VHJ1ZShjb25zb2xlLmxvZ19saW5lcyA9PSBbXSkKICAgICAgICBjb25zb2xlLmxvZygi0YjQsNCzIikKICAgICAgICBzZWxmLmFzc2VydFJlZ2V4KGNvbnNvbGUubG9nX2xpbmVzWzBdLCByIl5cZFxkOlxkXGQ6XGRcZCDilIIg0YjQsNCzJCIpCiAgICAgICAgc2VsZi5hc3NlcnRJbigi4pSCINGI0LDQsyIsIG91dC5nZXR2YWx1ZSgpKQoKICAgIGRlZiB0ZXN0X2FuaW1hdGVkX2ZyYW1lc19yZWFjaF9jb2xvcl90ZXJtaW5hbChzZWxmKToKICAgICAgICBjbGFzcyBUdHlCdWZmZXIoaW8uU3RyaW5nSU8pOgogICAgICAgICAgICBkZWYgaXNhdHR5KHNlbGYpOgogICAgICAgICAgICAgICAgcmV0dXJuIFRydWUKCiAgICAgICAgb3V0ID0gVHR5QnVmZmVyKCkKICAgICAgICBjb25zb2xlID0gQ29uc29sZShpbnA9aW8uU3RyaW5nSU8oKSwgb3V0PW91dCwgZXJyPWlvLlN0cmluZ0lPKCksIGNvbG9yPVRydWUpCiAgICAgICAgd2l0aCBUaGlua2luZyhjb25zb2xlLCBpbnRlcnZhbD0wLjAxKToKICAgICAgICAgICAgaW1wb3J0IHRpbWUKCiAgICAgICAgICAgIHRpbWUuc2xlZXAoMC4wOCkKICAgICAgICB0ZXh0ID0gb3V0LmdldHZhbHVlKCkKICAgICAgICBzZWxmLmFzc2VydEluKCJ0aGlua2luZyDioIsiLCB0ZXh0KQogICAgICAgIHNlbGYuYXNzZXJ0SW4oInRoaW5raW5nIOKgmSIsIHRleHQpCiAgICAgICAgc2VsZi5hc3NlcnRJbigiXHJcMDMzW0siLCB0ZXh0KQogICAgICAgIHNlbGYuYXNzZXJ0Tm90SW4oInRoaW5raW5nIOKgi1xuIiwgdGV4dCkKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgdW5pdHRlc3QubWFpbigpCg==
+import contextlib
+import io
+import json
+import os
+import stat
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from nanocode.cli import build_parser, main
+from nanocode.config import Config, config_path, config_permissions_warning, load_config, save_config
+from nanocode.repl import NanoCodeREPL, route_request
+from nanocode.ui import Console, Thinking
+from tests.fakes import make_console, make_pool
+
+
+class ConfigTests(unittest.TestCase):
+    def test_save_and_load_roundtrip_with_owner_only_permissions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"XDG_CONFIG_HOME": tmp, "OPENROUTER_API_KEY": ""}
+            with patch.dict(os.environ, env, clear=False):
+                cfg = Config(openrouter_api_key="secret-key-123", request_timeout=17)
+                path = save_config(cfg)
+                self.assertEqual(path, config_path())
+                mode = stat.S_IMODE(path.stat().st_mode)
+                self.assertEqual(mode, 0o600)
+                loaded = load_config()
+                self.assertEqual(loaded.openrouter_api_key, "secret-key-123")
+                self.assertEqual(loaded.request_timeout, 17)
+                self.assertIsNone(config_permissions_warning())
+
+                os.chmod(path, 0o644)
+                self.assertIsNotNone(config_permissions_warning())
+
+    def test_environment_overrides_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"XDG_CONFIG_HOME": tmp, "OPENROUTER_API_KEY": "env-key"}
+            with patch.dict(os.environ, env, clear=False):
+                save_config(Config(openrouter_api_key="file-key"))
+                loaded = load_config()
+                self.assertEqual(loaded.openrouter_api_key, "env-key")
+
+    def test_broken_file_falls_back_to_defaults(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"XDG_CONFIG_HOME": tmp, "OPENROUTER_API_KEY": ""}
+            with patch.dict(os.environ, env, clear=False):
+                path = config_path()
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("{not json", encoding="utf-8")
+                loaded = load_config()
+                self.assertIsNone(loaded.openrouter_api_key)
+                self.assertEqual(loaded.request_timeout, 45)
+
+    def test_redacted_hides_key(self):
+        cfg = Config(openrouter_api_key="secret-key-123")
+        self.assertNotIn("secret-key-123", json.dumps(cfg.redacted()))
+
+
+class CliTests(unittest.TestCase):
+    def test_agents_command(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(["agents"])
+        self.assertEqual(code, 0)
+        text = out.getvalue()
+        self.assertIn("5 ИИ × 10 = 50 агентов", text)
+        self.assertIn("25 поисковиков", text)
+        self.assertIn("15 аналитиков", text)
+        self.assertIn("10 исполнителей", text)
+
+    def test_version_exits_zero(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            with self.assertRaises(SystemExit) as ctx:
+                main(["--version"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("0.3.4", out.getvalue())
+
+    def test_help_exits_zero(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            with self.assertRaises(SystemExit) as ctx:
+                main(["--help"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("nanocode", out.getvalue())
+        self.assertIn("install", out.getvalue())
+
+    def test_install_parser(self):
+        args = build_parser().parse_args(
+            ["install", "--dry-run", "--choice", "1", "--verbose", "Скачай", "Майнкрафт"]
+        )
+        self.assertEqual(args.command, "install")
+        self.assertTrue(args.dry_run)
+        self.assertTrue(args.verbose)
+        self.assertEqual(args.choice, "1")
+        self.assertEqual(args.request, ["Скачай", "Майнкрафт"])
+
+    def test_nano_alias_parser(self):
+        args = build_parser().parse_args(["nano", "Скачай", "Майнкрафт"])
+        self.assertEqual(args.command, "nano")
+
+
+class FakeWorkflow:
+    def __init__(self):
+        self.requests = []
+
+    def run(self, text):
+        self.requests.append(text)
+        return 0
+
+
+class ReplTests(unittest.TestCase):
+    def test_route_request_chooses_ask_or_install(self):
+        self.assertEqual(route_request("Скачай мне Майнкрафт"), "install")
+        self.assertEqual(route_request("поставь телегу пж"), "install")
+        self.assertEqual(route_request("телега"), "install")
+        self.assertEqual(route_request("что такое Linux?"), "ask")
+        self.assertEqual(route_request("как установить firefox"), "ask")
+        self.assertEqual(route_request("Привет"), "ask")
+
+    def test_repl_prints_answer_above_next_prompt(self):
+        pool, provider = make_pool(
+            unique=1, responder=lambda model, messages: "Linux — это ядро."
+        )
+        console, out, err = make_console("\nПривет\n/exit\n")
+        code = NanoCodeREPL(Config(), console, pool=pool).run()
+        text = out.getvalue()
+        self.assertEqual(code, 0, err.getvalue() + text)
+        self.assertIn("Linux — это ядро.", text)
+        self.assertEqual(text.count("❯ "), 2)
+        self.assertGreater(text.rfind("❯ "), text.index("Linux — это ядро."))
+        self.assertEqual(provider.calls[0][1][-1]["content"], "Привет")
+
+    def test_repl_routes_install_request_and_slash_command(self):
+        pool, _provider = make_pool(unique=1)
+        workflow = FakeWorkflow()
+        console, out, err = make_console(
+            "\nСкачай мне Майнкрафт\n/install blender\n/help\n/exit\n"
+        )
+        code = NanoCodeREPL(Config(), console, pool=pool, workflow=workflow).run()
+        text = out.getvalue()
+        self.assertEqual(code, 0, err.getvalue() + text)
+        self.assertEqual(workflow.requests, ["Скачай мне Майнкрафт", "blender"])
+        self.assertIn("Команды", text)
+        self.assertEqual(text.count("❯ "), 4)
+
+    def test_repl_clear_resets_dialog_history(self):
+        pool, provider = make_pool(
+            unique=1, responder=lambda model, messages: "Ответ."
+        )
+        console, out, err = make_console("\nПервый\n/clear\nВторой\n/exit\n")
+        NanoCodeREPL(Config(), console, pool=pool).run()
+        second_messages = provider.calls[1][1]
+        roles_contents = [(m["role"], m["content"]) for m in second_messages]
+        self.assertEqual(roles_contents[0][0], "system")
+        self.assertEqual(roles_contents[-1], ("user", "Второй"))
+        self.assertFalse(any("Первый" in content for _role, content in roles_contents))
+
+    def test_repl_shows_thinking_indicator_and_mini_log(self):
+        pool, _provider = make_pool(unique=1, responder=lambda model, messages: "Ответ.")
+        console, out, err = make_console("\nПривет\n/exit\n")
+        code = NanoCodeREPL(Config(), console, pool=pool).run()
+        text = out.getvalue()
+        self.assertEqual(code, 0, err.getvalue() + text)
+        self.assertIn("thinking ⠋", text)
+        self.assertIn("Вопрос ИИ: «Привет»", text)
+        self.assertIn("Ответ от ", text)
+        self.assertTrue(any("Вопрос ИИ" in line for line in console.log_lines))
+
+
+class ThinkingTests(unittest.TestCase):
+    def test_static_line_without_color(self):
+        out = io.StringIO()
+        console = Console(inp=io.StringIO(), out=out, err=io.StringIO(), color=False)
+        with Thinking(console):
+            pass
+        self.assertEqual(out.getvalue(), "  thinking ⠋\n")
+        self.assertTrue(console.log_lines == [])
+        console.log("шаг")
+        self.assertRegex(console.log_lines[0], r"^\d\d:\d\d:\d\d │ шаг$")
+        self.assertIn("│ шаг", out.getvalue())
+
+    def test_animated_frames_reach_color_terminal(self):
+        class TtyBuffer(io.StringIO):
+            def isatty(self):
+                return True
+
+        out = TtyBuffer()
+        console = Console(inp=io.StringIO(), out=out, err=io.StringIO(), color=True)
+        with Thinking(console, interval=0.01):
+            import time
+
+            time.sleep(0.08)
+        text = out.getvalue()
+        self.assertIn("thinking ⠋", text)
+        self.assertIn("thinking ⠙", text)
+        self.assertIn("\r\033[K", text)
+        self.assertNotIn("thinking ⠋\n", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
