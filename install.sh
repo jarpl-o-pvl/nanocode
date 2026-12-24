@@ -1,1 +1,1 @@
-FULL_INSTALL_SH_CONTENT
+placeholder
