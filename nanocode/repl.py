@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 import shutil
 import sys
 
@@ -10,6 +12,7 @@ from .agents import AI_TITLES, build_agents
 from .ai import AIError, AIPool, build_pool
 from .config import Config, data_dir
 from .slang import parse_intent
+from .files import Workspace, WorkspaceError
 from .splash import show_splash
 from .ui import Console, Thinking
 from .utils import short
@@ -136,11 +139,13 @@ class NanoCodeREPL:
         *,
         pool: AIPool | None = None,
         workflow: InstallWorkflow | None = None,
+        workspace: str | None = None,
     ) -> None:
         self.config = config
         self.console = console or Console()
         self.pool = pool
         self._fixed_workflow = workflow
+        self.workspace = Workspace(workspace or os.getcwd())
         self.workflow: InstallWorkflow | None = None
         self.history: list[dict[str, str]] = [{"role": "system", "content": ASK_SYSTEM_PROMPT}]
         self._readline = None
@@ -202,6 +207,21 @@ class NanoCodeREPL:
         if lowered in HELP_WORDS:
             self._print_help()
             return False
+        if lowered.startswith("/workspace"):
+            self._cmd_workspace(text)
+            return False
+        if lowered in ("/files", "/ls"):
+            self._cmd_files()
+            return False
+        if lowered.startswith("/create "):
+            self._cmd_create(text)
+            return False
+        if lowered.startswith("/edit "):
+            self._cmd_edit(text)
+            return False
+        if lowered.startswith("/presentation ") or lowered.startswith("/present "):
+            self._cmd_presentation(text)
+            return False
         for prefix in INSTALL_PREFIXES:
             if lowered.startswith(prefix):
                 request = text.strip()[len(prefix) :].strip()
@@ -213,6 +233,38 @@ class NanoCodeREPL:
         if text.startswith("/"):
             con.warn(f"Неизвестная команда {text.split()[0]}. Введите /help.")
             return False
+        lowered_for_files = lowered
+        file_triggers = (
+            "создай файл ",
+            "создать файл ",
+            "новый файл ",
+        )
+        for trigger in file_triggers:
+            if lowered_for_files.startswith(trigger):
+                rest = text[len(trigger):].strip().replace(": ", " ", 1)
+                self._cmd_create("/create " + rest)
+                return False
+        edit_triggers = ("измени файл ", "отредактируй файл ", "добавь в файл ")
+        for trigger in edit_triggers:
+            if lowered_for_files.startswith(trigger):
+                rest = text[len(trigger):].strip().replace(": ", " ", 1)
+                self._cmd_edit("/edit " + rest)
+                return False
+        if lowered_for_files.startswith("создай презентацию ") or lowered_for_files.startswith(
+            "презентация "
+        ):
+            trigger = "создай презентацию " if lowered_for_files.startswith("создай презентацию ") else "презентация "
+            rest = text[len(trigger):].strip()
+            self._cmd_presentation("/presentation " + rest)
+            return False
+        if lowered_for_files in ("покажи файлы", "список файлов", "файлы"):
+            self._cmd_files()
+            return False
+        if lowered_for_files.startswith("/workspace") is False and lowered_for_files.startswith("рабочая папка "):
+            rest = text[len("рабочая папка "):].strip()
+            self._cmd_workspace("/workspace " + rest)
+            return False
+
         if route_request(text) == "install":
             self._run_install(text)
             return False
@@ -288,6 +340,145 @@ class NanoCodeREPL:
             "  Служебные команды оболочки: nanocode setup, nanocode doctor, "
             "nanocode agents, nanocode --help"
         )
+        con.dim(
+            "  Файлы: /workspace <путь>, /files, /create <путь> <описание>, "
+            "/edit <путь> <инструкция>, /presentation <тема>"
+        )
+
+    # -------------------------------------------------------------- files
+    def _cmd_workspace(self, text: str) -> None:
+        con = self.console
+        parts = text.strip().split(maxsplit=1)
+        if len(parts) == 1:
+            con.info(f"Рабочая папка: {self.workspace.root}")
+            return
+        try:
+            self.workspace = Workspace(parts[1].strip())
+        except WorkspaceError as exc:
+            con.error(str(exc))
+            return
+        con.ok(f"Рабочая папка: {self.workspace.root}")
+
+    def _cmd_files(self) -> None:
+        con = self.console
+        files = self.workspace.list_files()
+        if not files:
+            con.info("Файлов нет.")
+            return
+        con.line("Файлы в рабочей папке:", "bold")
+        for name in files:
+            con.line(f"  {name}")
+
+    def _cmd_create(self, text: str) -> None:
+        con = self.console
+        parts = text.strip().split(maxsplit=2)
+        if len(parts) < 2:
+            con.warn("Использование: /create <путь> <описание>")
+            return
+        relative = parts[1]
+        description = parts[2] if len(parts) > 2 else ""
+        if not description:
+            con.warn("Добавьте описание файла после пути.")
+            return
+        con.step(f"Создаю файл {relative}…")
+        content = self._ai_file_content(
+            f"Создай содержимое файла '{relative}' по запросу: {description}. "
+            "Верни только содержимое файла, без пояснений и без markdown-ограждений."
+        )
+        if content is None:
+            return
+        try:
+            path = self.workspace.write_text(relative, content)
+        except WorkspaceError as exc:
+            con.error(str(exc))
+            return
+        con.ok(f"Файл создан: {path}")
+
+    def _cmd_edit(self, text: str) -> None:
+        con = self.console
+        parts = text.strip().split(maxsplit=2)
+        if len(parts) < 3:
+            con.warn("Использование: /edit <путь> <инструкция>")
+            return
+        relative = parts[1]
+        instruction = parts[2]
+        try:
+            current = self.workspace.read_text(relative)
+        except WorkspaceError as exc:
+            con.error(str(exc))
+            return
+        con.step(f"Изменяю файл {relative}…")
+        content = self._ai_file_content(
+            f"Измени файл '{relative}' по инструкции: {instruction}.\n"
+            f"Текущее содержимое:\n{current}\n"
+            "Верни полное новое содержимое файла, без пояснений и без markdown-ограждений."
+        )
+        if content is None:
+            return
+        try:
+            path = self.workspace.write_text(relative, content)
+        except WorkspaceError as exc:
+            con.error(str(exc))
+            return
+        con.ok(f"Файл обновлён: {path}")
+
+    def _cmd_presentation(self, text: str) -> None:
+        con = self.console
+        topic = text.strip().split(maxsplit=1)
+        topic = topic[1] if len(topic) > 1 else ""
+        if not topic:
+            con.warn("Использование: /presentation <тема>")
+            return
+        con.step(f"Создаю презентацию «{topic}»…")
+        raw = self._ai_file_content(
+            f"Создай структуру презентации по теме: {topic}.\n"
+            "Верни только JSON-массив объектов с полями title и bullets (массив строк). "
+            "Без пояснений и без markdown-ограждений."
+        )
+        if raw is None:
+            return
+        try:
+            slides = json.loads(raw)
+            if not isinstance(slides, list):
+                raise ValueError("Ожидался массив слайдов")
+        except (json.JSONDecodeError, ValueError):
+            con.error("ИИ вернул неверный формат презентации.")
+            return
+        filename = "presentation.html"
+        try:
+            path = self.workspace.create_presentation(filename, topic, slides)
+        except WorkspaceError as exc:
+            con.error(str(exc))
+            return
+        con.ok(f"Презентация создана: {path}")
+
+    def _ai_file_content(self, prompt: str) -> str | None:
+        con = self.console
+        if self.pool is None:
+            self.pool = create_pool(con, self.config)
+            if self.pool is None:
+                return None
+        try:
+            with Thinking(con):
+                answer, _route = self.pool.ask(
+                    [{"role": "system", "content": "Ты помощник по файлам. Отвечай только содержимым, без пояснений."},
+                     {"role": "user", "content": prompt}],
+                    preferred_slot=0,
+                    max_tokens=2000,
+                    temperature=0.3,
+                )
+        except AIError as exc:
+            con.error(str(exc))
+            return None
+        # strip markdown code fences if present
+        text = answer.strip()
+        if text.startswith("```"):
+            lines = text.splitlines()
+            if len(lines) >= 2:
+                text = "\n".join(lines[1:])
+            if text.endswith("```"):
+                text = text[: -3].rstrip()
+        return text
 
     def _draw_prompt(self) -> None:
         con = self.console
@@ -315,21 +506,14 @@ class NanoCodeREPL:
         try:
             path = data_dir() / "history"
             path.parent.mkdir(parents=True, exist_ok=True)
-            self._readline = readline
+            if path.exists():
+                readline.read_history_file(str(path))
+            readline.set_history_length(500)
             try:
-                path = data_dir() / "history"
-                path.parent.mkdir(parents=True, exist_ok=True)
-                if path.exists():
-                    readline.read_history_file(str(path))
-                readline.set_history_length(500)
-                try:
-                    readline.parse_and_bind("set enable-bracketed-paste on")
-                except Exception:
-                    pass
-                self._history_file = path
-            except OSError:
-                self._readline = None
-                self._history_file = None
+                readline.parse_and_bind("set enable-bracketed-paste on")
+            except Exception:
+                pass
+            self._history_file = path
         except OSError:
             self._readline = None
             self._history_file = None
