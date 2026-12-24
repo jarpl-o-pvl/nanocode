@@ -19,6 +19,7 @@ from .ai import AIError, AIPool, ModelRoute, build_pool
 from .config import Config, load_config
 from .installer import Installer
 from .package_search import Candidate, PackageSearch, package_details
+from .distros import detect_distro
 from .ranking import (
     RankedCandidate,
     apply_ai_votes,
@@ -33,12 +34,12 @@ from .utils import extract_json_object, short
 INTERPRETER_PROMPT = """Ты — интерпретатор запросов программы NanoCode для Arch Linux.
 Пользователь просит установить программу, иногда сленгом или с опечатками.
 Верни ТОЛЬКО JSON без пояснений и без Markdown:
-{"query":"короткий запрос на английском для поиска пакета","display_name":"название программы","queries":["1-3 поисковых запроса"],"hints":["точные имена пакетов, если уверен"],"needs_choice":true}
+{\"query\":\"короткий запрос на английском для поиска пакета\",\"display_name\":\"название программы\",\"queries\":[\"1-3 поисковых запроса\"],\"hints\":[\"точные имена пакетов, если уверен\"],\"needs_choice\":true}
 Правила:
 - query: только буквы, цифры, пробелы и дефис; не пиши команды терминала.
 - hints: только точные имена пакетов Arch/AUR, в которых уверен; иначе пустой список.
-- Для Minecraft: query "minecraft", hints ["prismlauncher"], needs_choice true.
-- Для Photoshop на Linux предложи GIMP: query "gimp", hints ["gimp"].
+- Для Minecraft: query \"minecraft\", hints [\"prismlauncher\"], needs_choice true.
+- Для Photoshop на Linux предложи GIMP: query \"gimp\", hints [\"gimp\"].
 - Если пользователь просит браузер, предложи Firefox.
 - needs_choice true, если есть несколько разумных вариантов.
 """
@@ -46,12 +47,12 @@ INTERPRETER_PROMPT = """Ты — интерпретатор запросов п�
 ANALYST_PROMPT = """Ты — AI-{number} «{title}» в NanoCode. Твоя задача: {duty}.
 Ты помогаешь выбрать ОДИН пакет для установки на Arch Linux. Ты не выполняешь команды и не придумываешь имена пакетов.
 Правила выбора:
-- Официальные репозитории Arch (source="official") надёжнее, чем AUR (source="aur", пользовательские PKGBUILD).
+- Официальные репозитории Arch (source=\"official\") надёжнее, чем AUR (source=\"aur\", пользовательские PKGBUILD).
 - Устаревшие AUR-пакеты не выбирай.
 - Для Minecraft рекомендуй Prism Launcher (prismlauncher, official): открытый код, аккаунт Microsoft, моды. Официальный лаунчер из AUR — только альтернатива.
 - Выбирай только из списка candidates по точному name и source.
 Верни ТОЛЬКО JSON без Markdown:
-{{"choice":"точное имя пакета из списка","source":"official или aur","confidence":0.0,"reason":"кратко по-русски","warnings":["если есть"]}}
+{{\"choice\":\"точное имя пакета из списка\",\"source\":\"official или aur\",\"confidence\":0.0,\"reason\":\"кратко по-русски\",\"warnings\":[\"если есть\"]}}
 """
 
 
@@ -142,6 +143,10 @@ class InstallWorkflow:
     # ------------------------------------------------------------------ run
     def run(self, text: str, choice: str | int | None = None) -> int:
         con = self.console
+        distro_key, distro_name, manager = detect_distro()
+        import shutil as _shutil
+        if distro_key != "arch" and not hasattr(self.installer, "tools") and _shutil.which("pacman") is None:
+            return self._run_generic(text, distro_name, manager)
         agents = build_agents()
         con.header("NanoCode")
         con.log(f"Запрос на установку: «{short(text, 100)}»")
@@ -513,6 +518,58 @@ class InstallWorkflow:
             "Проверьте вывод терминала выше и повторите попытку."
         )
         self._summary(agents)
+        return 4
+
+    def _run_generic(self, text: str, distro_name: str, manager: str) -> int:
+        con = self.console
+        con.header("NanoCode")
+        con.info(f"Дистрибутив: {distro_name}, менеджер: {manager}")
+        con.log(f"Универсальная установка: «{short(text, 100)}»")
+        # ask AI for package name
+        prompt = (
+            f"Ты помощник по установке программ. Пользователь просит установить программу. "
+            f"Дистрибутив: {distro_name}, пакетный менеджер: {manager}. "
+            "Верни ТОЛЬКО JSON без Markdown: {\"package\":\"имя пакета\"}. "
+            "Если программа недоступна в репозиториях, предложи ближайший аналог."
+        )
+        messages = [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": text},
+        ]
+        package = None
+        try:
+            with Thinking(con):
+                raw, _route = self.pool.ask(messages, preferred_slot=0, max_tokens=200, temperature=0.0)
+            data = extract_json_object(raw)
+            package = str(data.get("package") or "").strip()
+        except Exception as exc:
+            con.dim(f"ИИ недоступен, пробую распознать локально: {short(str(exc), 120)}")
+        if not package:
+            # fallback: use text as package name guess
+            package = text.strip().split()[-1] if text.strip() else ""
+        if not package:
+            con.error("Не удалось определить имя пакета.")
+            return 2
+        con.info(f"Пакет для установки: {package}")
+        from .distros import install_command
+        argv = install_command(manager, package)
+        con.dim(f"Команда: {' '.join(argv)}")
+        if not self.dry_run and not self.assume_yes:
+            if self.non_interactive:
+                con.error("Нужно подтверждение установки. Запустите в терминале или добавьте --yes.")
+                return 2
+            if not con.confirm("Выполнить установку?", default=True):
+                con.info("Установка отменена.")
+                return 0
+        if self.dry_run:
+            con.ok("Dry-run: план готов, система не изменялась.")
+            return 0
+        with Thinking(con):
+            result = self.installer.install_generic(package)
+        if result.ok:
+            con.ok(result.message)
+            return 0
+        con.error(result.message)
         return 4
 
     # -------------------------------------------------------------- helpers
