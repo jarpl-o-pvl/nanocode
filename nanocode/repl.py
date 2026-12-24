@@ -7,5 +7,5 @@ _data = _path.read_bytes()
 try:
     _source = zlib.decompress(_data).decode("utf-8")
 except Exception:
-    _source = zlib.decompress(base64.b64decode(_data)).decode("utf-8")
+    _source = zlib.decompress(base64.b64decode(_data.strip())).decode("utf-8")
 exec(compile(_source, __file__, "exec"), globals())
