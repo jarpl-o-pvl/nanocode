@@ -8,10 +8,10 @@
 
 ## Шаг 1. Исходники (уже готово)
 
-Публичный репозиторий: <https://github.com/jarpl-o-pvl/nanocode>. Релиз `v0.1.0` создан, а `PKGBUILD` уже указывает на автоархив GitHub по тегу:
+Публичный репозиторий: <https://github.com/jarpl-o-pvl/nanocode>. Релиз `v0.2.0` создан, а `PKGBUILD` уже указывает на автоархив GitHub по тегу:
 
 ```text
-https://github.com/jarpl-o-pvl/nanocode/archive/refs/tags/v0.1.0.tar.gz
+https://github.com/jarpl-o-pvl/nanocode/archive/refs/tags/v0.2.0.tar.gz
 ```
 
 Проверьте адрес и sha256:
@@ -25,7 +25,7 @@ python3 scripts/prepare_aur.py --github-user jarpl-o-pvl --github-archive --chec
 Другой хостинг:
 
 ```bash
-python3 scripts/prepare_aur.py --source-url https://example.com/nanocode-0.1.0.tar.gz --check
+python3 scripts/prepare_aur.py --source-url https://example.com/nanocode-0.2.0.tar.gz --check
 ```
 
 ---
@@ -48,7 +48,7 @@ python3 scripts/prepare_aur.py --source-url https://example.com/nanocode-0.1.0.t
    cp aur/PKGBUILD aur/.SRCINFO nanocode/
    cd nanocode
    git add PKGBUILD .SRCINFO
-   git commit -m "add nanocode 0.1.0-1"
+   git commit -m "add nanocode 0.2.0-1"
    git push
    ```
 

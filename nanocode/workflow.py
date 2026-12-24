@@ -398,6 +398,19 @@ class InstallWorkflow:
         preview = self.installer.preview(candidate)
         con.dim(f"Команда: {preview}")
         con.log(f"Команда установки: {preview}")
+        methods = self.installer.available_methods(candidate)
+        if methods:
+            con.dim(
+                f"Способов установки доступно: {len(methods)}. "
+                f"Основной: {methods[0].title}."
+            )
+            con.log(
+                f"Способов установки доступно: {len(methods)}; основной: {methods[0].title}"
+            )
+            for fallback in methods[1:4]:
+                con.dim(f"  Запасной: {fallback.title}")
+        else:
+            con.log("Способов установки доступно: 0")
 
         if not self.dry_run and not self.assume_yes:
             if self.non_interactive:
@@ -466,7 +479,15 @@ class InstallWorkflow:
         con.log(
             f"Установка {'завершена' if result.ok else 'не удалась'}: {short(result.message, 120)}"
         )
+        if result.attempts and len(result.attempts) > 1:
+            con.info(
+                "Основной способ не сработал. Использован запасной: "
+                f"{result.method} (попытка {len(result.attempts)})."
+            )
+            con.log(f"Запасной способ установки: {result.method}")
         if result.ok:
+            if result.method:
+                con.log(f"Способ установки: {result.method}")
             detail = result.message
             if result.verified is False:
                 detail += " (проверка не подтвердила установку)"

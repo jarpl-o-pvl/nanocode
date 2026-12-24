@@ -34,14 +34,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PKGNAME = "nanocode"
 PKGREL = "1"
-PKGDESC = "Terminal AI installer with 5 free AI supervisors and 50 agents (pacman/AUR)"
+PKGDESC = "Terminal AI installer with 5 free AI supervisors, 50 agents and 17 install methods (pacman/AUR/curl)"
 LICENSE = "MIT"
 PACKAGER = "NanoCode contributors"
 DEPENDS = ["python>=3.10"]
 OPTDEPENDS = [
-    "sudo: установка пакетов из официальных репозиториев Arch",
+    "sudo: установка пакетов из официальных репозиториев Arch (также doas или pkexec)",
     "yay: установка пакетов из AUR",
     "paru: альтернативный AUR-помощник",
+    "curl: скачивание пакетов и сборка из AUR без помощника (также wget)",
+    "base-devel: git, makepkg и bsdtar для сборки AUR-пакетов",
     "ollama: локальные бесплатные модели ИИ",
 ]
 PLACEHOLDER_USER = "USER"
@@ -288,7 +290,7 @@ def _build_package(
             "builddir = /build",
             "startdir = /build",
             "buildtool = nanocode-build-package.py",
-            "buildtoolver = 0.1.0",
+            f"buildtoolver = {version}",
             f"buildenv = SOURCE_DATE_EPOCH={epoch}",
             "options = !strip",
             "options = !debug",

@@ -280,8 +280,10 @@ class SafetyAndFailureWorkflowTests(unittest.TestCase):
         )
         code = workflow.run("Скачай мне Майнкрафт", choice="1")
         self.assertEqual(code, 4)
-        self.assertEqual(len(installer.runs), 1)
+        # pacman via sudo failed, so NanoCode tried the next available method (yay).
+        self.assertEqual(len(installer.runs), 2)
         self.assertIn("Установка не завершена", err.getvalue())
+        self.assertIn("испробовано способов: 2", out.getvalue() + err.getvalue())
 
     def test_verification_failure_is_warned(self):
         pool, _provider = make_pool(unique=5, responder=prism_json)

@@ -7,12 +7,12 @@
 #
 # Options (environment variables):
 #   NANOCODE_PREFIX   install prefix (default: ~/.local)
-#   NANOCODE_VERSION  version tag to download (default: 0.1.0)
+#   NANOCODE_VERSION  version tag to download (default: 0.2.0)
 #   NANOCODE_TARBALL_URL  full URL of the source archive
 set -eu
 
 REPO="${NANOCODE_REPO:-jarpl-o-pvl/nanocode}"
-VERSION="${NANOCODE_VERSION:-0.1.0}"
+VERSION="${NANOCODE_VERSION:-0.2.0}"
 PREFIX="${NANOCODE_PREFIX:-$HOME/.local}"
 LIB_DIR="$PREFIX/lib/nanocode"
 BIN_DIR="$PREFIX/bin"

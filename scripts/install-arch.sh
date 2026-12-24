@@ -8,7 +8,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PKGVER="0.1.0"
+PKGVER="0.2.0"
 PKGREL="1"
 PKG_FILE="nanocode-${PKGVER}-${PKGREL}-any.pkg.tar.zst"
 REPO_SRC="$ROOT/repo"

@@ -9,7 +9,7 @@
     python3 scripts/prepare_aur.py --github-user ivan
     python3 scripts/prepare_aur.py --github-user ivan --github-archive --check
     python3 scripts/prepare_aur.py --github-user ivan --check
-    python3 scripts/prepare_aur.py --source-url https://example.com/nanocode-0.1.0.tar.gz --check
+    python3 scripts/prepare_aur.py --source-url https://example.com/nanocode-0.2.0.tar.gz --check
 """
 
 from __future__ import annotations

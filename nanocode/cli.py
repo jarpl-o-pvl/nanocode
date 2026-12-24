@@ -29,6 +29,7 @@ from .repl import (
     print_agents_overview,
     print_pool,
 )
+from .installer import Installer
 from .ui import Console, Thinking
 from .utils import short
 from .workflow import InstallWorkflow
@@ -230,17 +231,39 @@ def _cmd_doctor(_args: argparse.Namespace, cfg: Config) -> int:
     except OSError:
         pass
     con.info(f"Система: {pretty or platform.platform()}")
-    for name in ("pacman", "sudo", "yay", "paru", "ollama"):
+    tools = (
+        "pacman",
+        "sudo",
+        "doas",
+        "pkexec",
+        "yay",
+        "paru",
+        "pikaur",
+        "trizen",
+        "pacaur",
+        "curl",
+        "wget",
+        "git",
+        "makepkg",
+        "bsdtar",
+        "ollama",
+    )
+    for name in tools:
         found = shutil.which(name)
         con.line(f"  {name:<7} {'найден: ' + found if found else 'не найден'}")
+    installer = Installer()
+    for source, label in (("official", "официальные репозитории"), ("aur", "AUR")):
+        report = installer.describe_methods(source)
+        ready = sum(1 for _method, ok, _reason in report if ok)
+        con.info(f"Способы установки ({label}): доступно {ready} из {len(report)}")
     con.info(f"Конфиг: {config_path()} ({'есть' if config_path().exists() else 'нет'})")
     warning = config_permissions_warning()
     if warning:
         con.warn(warning)
     if not shutil.which("pacman"):
         con.warn(
-            "pacman не найден: режим установки сможет только показать план (--dry-run). "
-            "Автоустановка рассчитана на Arch Linux."
+            "pacman не найден: сработают только способы без pacman "
+            "(curl + bsdtar в ~/.local). Полная установка рассчитана на Arch Linux."
         )
 
     pool = create_pool(con, cfg)

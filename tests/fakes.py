@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Callable
 
@@ -171,30 +172,70 @@ class RecordingInstaller(Installer):
         tools: set[str] | None = None,
         euid: int = 1000,
         returncode: int = 0,
+        returncodes: list[int] | None = None,
         verify: bool | None = True,
         raise_on_run: Exception | None = None,
+        cache_dir: str | None = None,
+        local_prefix: str | None = None,
     ) -> None:
         self.runs: list[list[str]] = []
+        self.run_cwds: list[str | None] = []
+        self.downloads: list[str] = []
         self.tools = {"pacman", "sudo", "yay"} if tools is None else set(tools)
         self._fake_euid = euid
         self.returncode = returncode
+        self.returncodes = list(returncodes) if returncodes is not None else None
         self._fake_verify = verify
         self.raise_on_run = raise_on_run
 
-        def fake_run(argv):
+        def fake_run(argv, cwd=None):
             self.runs.append(list(argv))
+            self.run_cwds.append(cwd)
             if self.raise_on_run is not None:
                 raise self.raise_on_run
-            return SimpleNamespace(returncode=self.returncode)
+            if self.returncodes is not None:
+                code = self.returncodes.pop(0) if self.returncodes else self.returncode
+            else:
+                code = self.returncode
+            if code == 0 and argv[0] == "git" and len(argv) >= 2 and argv[1] == "clone":
+                target = Path(argv[-1])
+                target.mkdir(parents=True, exist_ok=True)
+                (target / "PKGBUILD").write_text("pkgname=fake\n", encoding="utf-8")
+            if code == 0 and argv[0] == "makepkg" and cwd:
+                (Path(cwd) / "fake-1.0-1-any.pkg.tar.zst").write_bytes(b"fake")
+            return SimpleNamespace(returncode=code)
 
         def fake_which(name):
             return f"/usr/bin/{name}" if name in self.tools else None
+
+        def fake_fetch(url, dest):
+            self.downloads.append(url)
+            dest = Path(dest)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if url.endswith(".tar.gz"):
+                name = dest.name[: -len(".tar.gz")]
+                import io
+                import tarfile
+
+                data = b"pkgname=fake\npkgver=1\n"
+                buffer = io.BytesIO()
+                with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+                    info = tarfile.TarInfo(f"{name}/PKGBUILD")
+                    info.size = len(data)
+                    tar.addfile(info, io.BytesIO(data))
+                dest.write_bytes(buffer.getvalue())
+            else:
+                dest.write_bytes(b"fake-package")
+            return True, ""
 
         super().__init__(
             run=fake_run,
             which=fake_which,
             geteuid=lambda: self._fake_euid,
             verify=lambda name: self._fake_verify,
+            fetch=fake_fetch,
+            cache_dir=cache_dir,
+            local_prefix=local_prefix,
         )
 
 

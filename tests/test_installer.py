@@ -1,6 +1,7 @@
+import tempfile
 import unittest
 
-from nanocode.installer import Installer
+from nanocode.installer import INSTALL_METHODS, Installer, methods_for
 from tests.fakes import RecordingInstaller, candidate
 
 
@@ -99,7 +100,171 @@ class InstallerPreflightTests(unittest.TestCase):
         self.assertTrue(ok)
 
 
+class InstallMethodCatalogTests(unittest.TestCase):
+    def test_catalog_has_at_least_ten_methods_per_source(self):
+        self.assertGreaterEqual(len(methods_for("official")), 10)
+        self.assertGreaterEqual(len(methods_for("aur")), 10)
+        self.assertGreaterEqual(len(INSTALL_METHODS), 10)
+        ids = {method.id for method in INSTALL_METHODS}
+        for expected in (
+            "pacman-sudo",
+            "helper-paru",
+            "helper-yay",
+            "curl-pacman",
+            "curl-extract",
+            "git-makepkg-sudo",
+            "curl-makepkg-local",
+        ):
+            self.assertIn(expected, ids)
+
+    def test_doas_used_when_sudo_is_missing(self):
+        installer = RecordingInstaller(tools={"pacman", "doas"}, euid=1000)
+        self.assertEqual(
+            installer.command(candidate("firefox", "official")),
+            ["doas", "pacman", "-S", "--needed", "--noconfirm", "firefox"],
+        )
+
+    def test_pkexec_used_when_sudo_and_doas_are_missing(self):
+        installer = RecordingInstaller(tools={"pacman", "pkexec"}, euid=1000)
+        self.assertEqual(
+            installer.command(candidate("firefox", "official")),
+            ["pkexec", "pacman", "-S", "--needed", "--noconfirm", "firefox"],
+        )
+
+    def test_paru_used_when_yay_is_missing(self):
+        installer = RecordingInstaller(tools={"paru"}, euid=1000)
+        self.assertEqual(
+            installer.command(candidate("spotify", "aur")),
+            ["paru", "-S", "--needed", "spotify"],
+        )
+
+    def test_pikaur_and_trizen_are_supported(self):
+        for helper in ("pikaur", "trizen", "pacaur"):
+            installer = RecordingInstaller(tools={helper}, euid=1000)
+            self.assertEqual(
+                installer.command(candidate("spotify", "aur")),
+                [helper, "-S", "--needed", "spotify"],
+            )
+
+    def test_curl_extract_works_without_pacman_or_root(self):
+        installer = RecordingInstaller(tools={"curl", "bsdtar"}, euid=1000)
+        item = candidate("firefox", "official")
+        available = [method.id for method in installer.available_methods(item)]
+        self.assertEqual(available, ["curl-extract"])
+        argv = installer.command(item)
+        self.assertEqual(argv[:4], ["curl", "-fL", "--retry", "2"])
+        self.assertIn("https://geo.mirror.pkgbuild.com/extra/os/any/firefox-1.0-1-any.pkg.tar.zst", argv)
+
+    def test_curl_pacman_plan_downloads_and_uses_pacman_u(self):
+        installer = RecordingInstaller(tools={"curl", "pacman", "sudo"}, euid=1000)
+        item = candidate("firefox", "official")
+        available = installer.available_methods(item)
+        self.assertIn("curl-pacman", [method.id for method in available])
+        method = next(method for method in available if method.id == "curl-pacman")
+        steps = installer._plan_steps(item, method)
+        self.assertEqual(steps[0].argv[0], "curl")
+        self.assertEqual(steps[1].argv[:3], ("sudo", "pacman", "-U"))
+
+    def test_aur_makepkg_methods_available_without_helpers(self):
+        installer = RecordingInstaller(
+            tools={"curl", "git", "makepkg", "bsdtar", "sudo", "pacman"},
+            euid=1000,
+        )
+        ids = [method.id for method in installer.available_methods(candidate("spotify", "aur"))]
+        self.assertEqual(
+            ids,
+            [
+                "git-makepkg-sudo",
+                "curl-makepkg-sudo",
+                "git-makepkg-pacman",
+                "curl-makepkg-pacman",
+                "git-makepkg-local",
+                "curl-makepkg-local",
+            ],
+        )
+
+    def test_describe_methods_reports_counts(self):
+        installer = RecordingInstaller(tools={"pacman", "sudo", "paru"}, euid=1000)
+        official = installer.describe_methods("official")
+        aur = installer.describe_methods("aur")
+        self.assertGreaterEqual(sum(1 for _m, ok, _r in official if ok), 2)
+        self.assertGreaterEqual(sum(1 for _m, ok, _r in aur if ok), 1)
+        ids = [method.id for method, ok, _r in aur if ok]
+        self.assertIn("helper-paru", ids)
+
+
 class InstallerExecuteTests(unittest.TestCase):
+    def test_fallback_to_yay_when_pacman_fails(self):
+        installer = RecordingInstaller(returncodes=[1, 0], verify=True)
+        result = installer.execute(candidate("prismlauncher", "official"))
+        self.assertTrue(result.ok, result.message)
+        self.assertEqual(len(result.attempts), 2)
+        self.assertEqual(
+            installer.runs,
+            [
+                ["sudo", "pacman", "-S", "--needed", "--noconfirm", "prismlauncher"],
+                ["yay", "-S", "--needed", "prismlauncher"],
+            ],
+        )
+
+    def test_fallback_to_curl_pacman_after_pacman_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            installer = RecordingInstaller(
+                tools={"pacman", "sudo", "curl"},
+                returncodes=[1, 0],
+                cache_dir=tmp,
+            )
+            item = candidate("prismlauncher", "official")
+            result = installer.execute(item)
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(len(result.attempts), 2)
+            self.assertEqual(len(installer.downloads), 1)
+            self.assertIn("prismlauncher-1.0-1-any.pkg.tar.zst", installer.downloads[0])
+            self.assertEqual(installer.runs[1][:3], ["sudo", "pacman", "-U"])
+
+    def test_curl_extract_installs_without_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = f"{tmp}/cache"
+            prefix = f"{tmp}/local"
+            installer = RecordingInstaller(
+                tools={"curl", "bsdtar"},
+                cache_dir=cache,
+                local_prefix=prefix,
+            )
+            result = installer.execute(candidate("prismlauncher", "official"))
+            self.assertTrue(result.ok, result.message)
+            self.assertIsNone(result.verified)
+            self.assertIn("распакован", result.message)
+            self.assertEqual(installer.runs[0][0], "bsdtar")
+            self.assertIn(prefix, installer.runs[0])
+
+    def test_aur_curl_makepkg_local_without_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = f"{tmp}/cache"
+            prefix = f"{tmp}/local"
+            installer = RecordingInstaller(
+                tools={"curl", "makepkg", "bsdtar"},
+                cache_dir=cache,
+                local_prefix=prefix,
+            )
+            result = installer.execute(candidate("minecraft-launcher", "aur"))
+            self.assertTrue(result.ok, result.message)
+            self.assertIn("curl-makepkg-local", [m.id for m in methods_for("aur")])
+            self.assertEqual(result.command[0], "bsdtar")
+            self.assertIn("https://aur.archlinux.org/cgit/aur.git/snapshot/minecraft-launcher.tar.gz", installer.downloads)
+
+    def test_aur_git_makepkg_sudo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            installer = RecordingInstaller(
+                tools={"git", "makepkg", "sudo"},
+                cache_dir=tmp,
+            )
+            result = installer.execute(candidate("spotify", "aur"))
+            self.assertTrue(result.ok, result.message)
+            self.assertEqual(installer.runs[0][:2], ["git", "clone"])
+            self.assertEqual(installer.runs[1], ["makepkg", "-si", "--noconfirm"])
+            self.assertTrue(installer.run_cwds[1])
+
     def test_success_and_verification(self):
         installer = RecordingInstaller(tools={"pacman", "sudo"}, verify=True)
         result = installer.execute(candidate("prismlauncher", "official"))
