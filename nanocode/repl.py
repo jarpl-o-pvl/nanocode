@@ -17,7 +17,7 @@ from .slang import parse_intent
 from .files import Workspace, WorkspaceError
 from .websearch import search_web, format_results, _needs_web_search
 from .splash import show_splash
-from .ui import Console, Thinking, select
+from .ui import Console, Thinking, select, system_status
 from .utils import short
 from .workflow import InstallWorkflow
 
@@ -219,6 +219,9 @@ class NanoCodeREPL:
         if lowered in ("/files", "/ls"):
             self._cmd_files()
             return False
+        if lowered in ("/status", "/info", "/system"):
+            self._cmd_status()
+            return False
         if lowered.startswith("/download "):
             self._cmd_download(text)
             return False
@@ -293,9 +296,9 @@ class NanoCodeREPL:
         lowered = request.lower()
         if "торрент" in lowered or "torrent" in lowered:
             con.step("Уточнение загрузки")
-            con.line("Raft ?")
+            con.line("Уточните, что именно нужно скачать с торрента.")
             try:
-                clarification = con.ask("Raft ? ").strip()
+                clarification = con.ask("Что именно скачать? ").strip()
             except (EOFError, KeyboardInterrupt):
                 clarification = ""
             if clarification:
@@ -426,6 +429,7 @@ class NanoCodeREPL:
             "  Файлы: /workspace <путь>, /files, /create <путь> <описание>, "
             "/edit <путь> <инструкция>, /presentation <тема>"
         )
+        con.dim("  Статус: /status — модель, токены, RAM, CPU, GPU, диск")
         con.dim("  Поиск: /search <запрос> — поиск в интернете")
 
     # -------------------------------------------------------------- files
@@ -483,6 +487,27 @@ class NanoCodeREPL:
         con.line("Файлы в рабочей папке:", "bold")
         for name in files:
             con.line(f"  {name}")
+
+    def _cmd_status(self) -> None:
+        con = self.console
+        info = system_status()
+        con.line("◈ NanoCode · Статус системы", "bold")
+        con.line("─" * 40, "dim")
+        con.line("MODEL", "bold")
+        if self.pool is not None:
+            worker = self.pool.workers[0]
+            con.line(f"  {worker.route.model}")
+            con.line(f"  {worker.route.provider}")
+            con.line("  ● Online")
+        else:
+            con.line("  N/A")
+        con.line("TOKENS LEFT", "bold")
+        con.line("  N/A")
+        con.line("SYSTEM", "bold")
+        con.line(f"  RAM    {info['ram_used']} / {info['ram_total']} ({info['ram_percent']})")
+        con.line(f"  CPU    {info['cpu']}")
+        con.line(f"  GPU    {info['gpu']}")
+        con.line(f"  DISK   {info['disk_used']} / {info['disk_total']} ({info['disk_percent']})")
 
     def _cmd_create(self, text: str) -> None:
         con = self.console

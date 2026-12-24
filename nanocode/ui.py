@@ -494,6 +494,91 @@ def select(
     return result
 
 
+def system_status() -> dict:
+    """Collect real system info using only the standard library.
+
+    Values that cannot be determined are reported as ``N/A``.
+    """
+    import shutil as _shutil
+
+    info: dict = {
+        "ram_used": "N/A",
+        "ram_total": "N/A",
+        "ram_percent": "N/A",
+        "cpu": "N/A",
+        "gpu": "N/A",
+        "disk_used": "N/A",
+        "disk_total": "N/A",
+        "disk_percent": "N/A",
+    }
+
+    # RAM from /proc/meminfo
+    try:
+        mem: dict[str, int] = {}
+        with open("/proc/meminfo", encoding="utf-8") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) >= 2 and parts[0].endswith(":"):
+                    mem[parts[0][:-1]] = int(parts[1])  # kB
+        total_kb = mem.get("MemTotal", 0)
+        avail_kb = mem.get("MemAvailable", mem.get("MemFree", 0))
+        used_kb = max(0, total_kb - avail_kb)
+        if total_kb > 0:
+            info["ram_total"] = _fmt_bytes(total_kb * 1024)
+            info["ram_used"] = _fmt_bytes(used_kb * 1024)
+            info["ram_percent"] = f"{used_kb / total_kb * 100:.0f}%"
+    except (OSError, ValueError):
+        pass
+
+    # CPU load average
+    try:
+        load1, load5, load15 = os.getloadavg()
+        # normalize by cpu count
+        try:
+            with open("/proc/cpuinfo", encoding="utf-8") as fh:
+                cores = sum(1 for line in fh if line.startswith("processor"))
+        except OSError:
+            cores = 1
+        cores = cores or 1
+        pct = min(100.0, load1 / cores * 100.0)
+        info["cpu"] = f"{pct:.0f}% (load {load1:.2f}, {cores} cores)"
+    except (OSError, AttributeError):
+        pass
+
+    # Disk
+    try:
+        usage = _shutil.disk_usage(os.getcwd())
+        info["disk_total"] = _fmt_bytes(usage.total)
+        info["disk_used"] = _fmt_bytes(usage.used)
+        info["disk_percent"] = f"{usage.used / usage.total * 100:.0f}%" if usage.total else "N/A"
+    except OSError:
+        pass
+
+    # GPU: try nvidia-smi
+    try:
+        import subprocess as _sp
+        out = _sp.run(
+            ["nvidia-smi", "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=3,
+        )
+        if out.returncode == 0 and out.stdout.strip():
+            info["gpu"] = out.stdout.strip().splitlines()[0]
+        else:
+            info["gpu"] = "N/A"
+    except (FileNotFoundError, Exception):
+        info["gpu"] = "N/A"
+
+    return info
+
+
+def _fmt_bytes(n: int) -> str:
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if n < 1024:
+            return f"{n:.1f} {unit}"
+        n /= 1024
+    return f"{n:.1f} PB"
+
+
 def _draw_menu(console, title, options, cursor, chosen, multi, checkboxes, scroll, visible):
     console.raw("\033[H\033[2J")
     console.raw(console._c(f"╭{'─'*50}╮\n", "36"))
