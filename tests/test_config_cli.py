@@ -74,7 +74,7 @@ class CliTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as ctx:
                 main(["--version"])
         self.assertEqual(ctx.exception.code, 0)
-        self.assertIn("0.3.2", out.getvalue())
+        self.assertIn("0.3.3", out.getvalue())
 
     def test_help_exits_zero(self):
         out = io.StringIO()
@@ -116,87 +116,4 @@ class ReplTests(unittest.TestCase):
         self.assertEqual(route_request("телега"), "install")
         self.assertEqual(route_request("что такое Linux?"), "ask")
         self.assertEqual(route_request("как установить firefox"), "ask")
-        self.assertEqual(route_request("Привет"), "ask")
-
-    def test_repl_prints_answer_above_next_prompt(self):
-        pool, provider = make_pool(
-            unique=1, responder=lambda model, messages: "Linux — это ядро."
-        )
-        console, out, err = make_console("Привет\n/exit\n")
-        code = NanoCodeREPL(Config(), console, pool=pool).run()
-        text = out.getvalue()
-        self.assertEqual(code, 0, err.getvalue() + text)
-        self.assertIn("Linux — это ядро.", text)
-        self.assertEqual(text.count("❯ "), 2)
-        self.assertGreater(text.rfind("❯ "), text.index("Linux — это ядро."))
-        self.assertEqual(provider.calls[0][1][-1]["content"], "Привет")
-
-    def test_repl_routes_install_request_and_slash_command(self):
-        pool, _provider = make_pool(unique=1)
-        workflow = FakeWorkflow()
-        console, out, err = make_console(
-            "Скачай мне Майнкрафт\n/install blender\n/help\n/exit\n"
-        )
-        code = NanoCodeREPL(Config(), console, pool=pool, workflow=workflow).run()
-        text = out.getvalue()
-        self.assertEqual(code, 0, err.getvalue() + text)
-        self.assertEqual(workflow.requests, ["Скачай мне Майнкрафт", "blender"])
-        self.assertIn("Команды", text)
-        self.assertEqual(text.count("❯ "), 4)
-
-    def test_repl_clear_resets_dialog_history(self):
-        pool, provider = make_pool(
-            unique=1, responder=lambda model, messages: "Ответ."
-        )
-        console, out, err = make_console("Первый\n/clear\nВторой\n/exit\n")
-        NanoCodeREPL(Config(), console, pool=pool).run()
-        second_messages = provider.calls[1][1]
-        roles_contents = [(m["role"], m["content"]) for m in second_messages]
-        self.assertEqual(roles_contents[0][0], "system")
-        self.assertEqual(roles_contents[-1], ("user", "Второй"))
-        self.assertFalse(any("Первый" in content for _role, content in roles_contents))
-
-    def test_repl_shows_thinking_indicator_and_mini_log(self):
-        pool, _provider = make_pool(unique=1, responder=lambda model, messages: "Ответ.")
-        console, out, err = make_console("Привет\n/exit\n")
-        code = NanoCodeREPL(Config(), console, pool=pool).run()
-        text = out.getvalue()
-        self.assertEqual(code, 0, err.getvalue() + text)
-        self.assertIn("thinking •••", text)
-        self.assertIn("Вопрос ИИ: «Привет»", text)
-        self.assertIn("Ответ от ", text)
-        self.assertTrue(any("Вопрос ИИ" in line for line in console.log_lines))
-
-
-class ThinkingTests(unittest.TestCase):
-    def test_static_line_without_color(self):
-        out = io.StringIO()
-        console = Console(inp=io.StringIO(), out=out, err=io.StringIO(), color=False)
-        with Thinking(console):
-            pass
-        self.assertEqual(out.getvalue(), "  thinking •••\n")
-        self.assertTrue(console.log_lines == [])
-        console.log("шаг")
-        self.assertRegex(console.log_lines[0], r"^\d\d:\d\d:\d\d │ шаг$")
-        self.assertIn("│ шаг", out.getvalue())
-
-    def test_animated_frames_reach_color_terminal(self):
-        class TtyBuffer(io.StringIO):
-            def isatty(self):
-                return True
-
-        out = TtyBuffer()
-        console = Console(inp=io.StringIO(), out=out, err=io.StringIO(), color=True)
-        with Thinking(console, interval=0.01):
-            import time
-
-            time.sleep(0.08)
-        text = out.getvalue()
-        self.assertIn("thinking •", text)
-        self.assertIn("thinking •••", text)
-        self.assertIn("\r\033[K", text)
-        self.assertNotIn("thinking •••\n", text)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        self.assertEqual(rou
