@@ -81,8 +81,8 @@ def _ask_loop(con: Console, pool) -> int:
             history = [history[0], *history[-12:]]
 
 
-def _cmd_repl(cfg: Config) -> int:
-    return NanoCodeREPL(cfg, Console()).run()
+def _cmd_repl(cfg: Config, workspace: str | None = None) -> int:
+    return NanoCodeREPL(cfg, Console(), workspace=workspace).run()
 
 
 def _cmd_ask(args: argparse.Namespace, cfg: Config) -> int:
@@ -289,6 +289,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="version",
         version=f"%(prog)s {__version__}",
     )
+    parser.add_argument(
+        "--workspace",
+        "-w",
+        metavar="DIR",
+        help="рабочая папка для файловых операций (по умолчанию текущая)",
+    )
     sub = parser.add_subparsers(dest="command")
 
     ask = sub.add_parser(
@@ -357,7 +363,7 @@ def main(argv: list[str] | None = None) -> int:
         cfg = load_config()
         if args.command is None:
             if sys.stdin.isatty() and sys.stdout.isatty():
-                return _cmd_repl(cfg)
+                return _cmd_repl(cfg, getattr(args, "workspace", None))
             parser.print_help()
             return 0
         if args.command == "ask":
