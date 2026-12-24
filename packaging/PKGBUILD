@@ -16,7 +16,7 @@ optdepends=(
 # Исходники скачиваются с публичного адреса: GitHub Release или автоархив по тегу v$pkgver.
 # Адрес задаётся login: python3 scripts/prepare_aur.py --github-user <логин> [--github-archive]
 source=("$pkgname-$pkgver.tar.gz::https://github.com/jarpl-o-pvl/nanocode/archive/refs/tags/v0.1.0.tar.gz")
-sha256sums=('041c70bccadb8db934a6b4270773285770b54309ecc4666968f06991f092ddf4')
+sha256sums=('1628b1841be08a75a3fe579b5f297c27bc74ee9e7fd77a711ba122ada25dfa3c')
 
 package() {
   cd "$srcdir/$pkgname-$pkgver"
