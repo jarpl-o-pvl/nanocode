@@ -10,6 +10,7 @@ from .agents import AI_TITLES, build_agents
 from .ai import AIError, AIPool, build_pool
 from .config import Config, data_dir
 from .slang import parse_intent
+from .splash import show_splash
 from .ui import Console, Thinking
 from .utils import short
 from .workflow import InstallWorkflow
@@ -259,6 +260,8 @@ class NanoCodeREPL:
     def _print_banner(self) -> None:
         con = self.console
         con.line()
+        show_splash(con, __version__)
+        con.line()
         con.line(f"◆ {APP_NAME} {__version__}", "bold")
         con.dim("  Терминальный ИИ: вопросы и установка программ в Arch Linux.")
         con.dim("  Пишите запрос одной строкой: «Скачай мне Майнкрафт» или вопрос.")
@@ -278,7 +281,7 @@ class NanoCodeREPL:
         con.line("  /clear             очистить контекст диалога")
         con.line("  /exit              выход (также Ctrl+D или Ctrl+C)")
         con.dim(
-            "  Мини-лог «время │ действие» показывает, что NanoCode делает сейчас; "
+            "  Мини-лог «время │ действие» показывает, что делает NanoCode сейчас; "
             "«thinking •••» — ожидание ответа ИИ."
         )
         con.dim(
@@ -312,14 +315,21 @@ class NanoCodeREPL:
         try:
             path = data_dir() / "history"
             path.parent.mkdir(parents=True, exist_ok=True)
-            if path.exists():
-                readline.read_history_file(str(path))
-            readline.set_history_length(500)
+            self._readline = readline
             try:
-                readline.parse_and_bind("set enable-bracketed-paste on")
-            except Exception:
-                pass
-            self._history_file = path
+                path = data_dir() / "history"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                if path.exists():
+                    readline.read_history_file(str(path))
+                readline.set_history_length(500)
+                try:
+                    readline.parse_and_bind("set enable-bracketed-paste on")
+                except Exception:
+                    pass
+                self._history_file = path
+            except OSError:
+                self._readline = None
+                self._history_file = None
         except OSError:
             self._readline = None
             self._history_file = None
