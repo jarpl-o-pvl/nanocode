@@ -25,6 +25,7 @@ from urllib.parse import quote
 
 from .package_search import Candidate
 from .utils import validate_package_name
+from .distros import detect_distro, install_command
 
 ARCH_MIRROR = "https://geo.mirror.pkgbuild.com"
 AUR_WEB = "https://aur.archlinux.org"
@@ -593,6 +594,44 @@ class Installer:
                 f"({', '.join(attempts)})"
             )
         return last
+
+    def install_generic(self, name: str) -> InstallResult:
+        """Install a package by name on any supported distro/manager."""
+        name = (name or "").strip()
+        if not name or not validate_package_name(name):
+            return InstallResult(False, [], None, "недопустимое имя пакета")
+        distro_key, distro_name, manager = detect_distro()
+        if not manager:
+            # try to find any available manager
+            from .distros import available_managers
+            managers = available_managers()
+            if not managers:
+                return InstallResult(False, [], None, "пакетный менеджер не найден")
+            manager = managers[0]
+        argv = install_command(manager, name)
+        if not argv:
+            return InstallResult(False, [], None, f"нет команды для менеджера {manager}")
+        # add sudo if needed and not root
+        if manager not in ("pkg",) and not self._is_root():
+            escalators = self._escalators()
+            if escalators and escalators[0] != "root":
+                argv = [escalators[0]] + argv
+        try:
+            process = self._run(argv)
+        except FileNotFoundError:
+            return InstallResult(False, argv, 127, f"команда не найдена: {argv[0]}")
+        except KeyboardInterrupt:
+            return InstallResult(False, argv, 130, "установка прервана пользователем")
+        except OSError as exc:
+            return InstallResult(False, argv, None, f"не удалось запустить команду: {exc}")
+        returncode = getattr(process, "returncode", 1)
+        try:
+            returncode = int(returncode)
+        except (TypeError, ValueError):
+            returncode = 1
+        if returncode != 0:
+            return InstallResult(False, argv, returncode, f"команда завершилась с кодом {returncode}")
+        return InstallResult(True, argv, 0, f"пакет {name} установлен через {manager} ({distro_name})")
 
     def _execute_method(self, candidate: Candidate, method: InstallMethod) -> InstallResult:
         if method.kind == "pacman":
