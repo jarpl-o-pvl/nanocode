@@ -12,7 +12,7 @@ pkgbase = nanocode
 	optdepends = curl: скачивание пакетов и сборка из AUR без помощника (также wget)
 	optdepends = base-devel: git, makepkg и bsdtar для сборки AUR-пакетов
 	optdepends = ollama: локальные бесплатные модели ИИ
-	source = nanocode-0.2.0.tar.gz::https://github.com/jarpl-o-pvl/nanocode/releases/download/v0.2.0/nanocode-0.2.0.tar.gz
-	sha256sums = 8099c62c3313e2c833c861d81d4704d411078d6a713de19b226bc3f2ce863700
+	source = nanocode-0.2.0.tar.gz::https://github.com/jarpl-o-pvl/nanocode/archive/refs/tags/v0.2.0.tar.gz
+	sha256sums = dbb66297abe5fc541d9d660e8564de39a7d7f3e66780df971dbd514fe83e2f92
 
 pkgname = nanocode
