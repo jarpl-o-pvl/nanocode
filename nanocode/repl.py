@@ -13,6 +13,7 @@ from .ai import AIError, AIPool, build_pool
 from .config import Config, data_dir
 from .slang import parse_intent
 from .files import Workspace, WorkspaceError
+from .websearch import search_web, format_results, _needs_web_search
 from .splash import show_splash
 from .ui import Console, Thinking
 from .utils import short
@@ -222,6 +223,9 @@ class NanoCodeREPL:
         if lowered.startswith("/presentation ") or lowered.startswith("/present "):
             self._cmd_presentation(text)
             return False
+        if lowered.startswith("/search ") or lowered.startswith("/поиск "):
+            self._cmd_search(text)
+            return False
         for prefix in INSTALL_PREFIXES:
             if lowered.startswith(prefix):
                 request = text.strip()[len(prefix) :].strip()
@@ -260,6 +264,11 @@ class NanoCodeREPL:
         if lowered_for_files in ("покажи файлы", "список файлов", "файлы"):
             self._cmd_files()
             return False
+        if lowered_for_files.startswith("найди в интернете ") or lowered_for_files.startswith("поищи ") or lowered_for_files.startswith("поиск "):
+            trigger = "найди в интернете " if lowered_for_files.startswith("найди в интернете ") else ("поищи " if lowered_for_files.startswith("поищи ") else "поиск ")
+            rest = text[len(trigger):].strip()
+            self._cmd_search("/search " + rest)
+            return False
         if lowered_for_files.startswith("/workspace") is False and lowered_for_files.startswith("рабочая папка "):
             rest = text[len("рабочая папка "):].strip()
             self._cmd_workspace("/workspace " + rest)
@@ -286,10 +295,23 @@ class NanoCodeREPL:
     def _answer(self, question: str) -> None:
         con = self.console
         con.log(f"Вопрос ИИ: «{short(question, 120)}»")
+        # Decide if web search is needed (local heuristic)
+        search_context = ""
+        if _needs_web_search(question):
+            q = question
+            con.step(f"Ищу в интернете: {q}…")
+            with Thinking(con):
+                results = search_web(q)
+            search_context = "\n".join(
+                f"- {r['title']}: {r['snippet']} ({r['url']})" for r in results
+            )
+        messages = [*self.history, {"role": "user", "content": question}]
+        if search_context:
+            messages.append({"role": "system", "content": f"Результаты поиска:\n{search_context}"})
         try:
             with Thinking(con):
                 answer, route = self.pool.ask(
-                    [*self.history, {"role": "user", "content": question}],
+                    messages,
                     preferred_slot=0,
                     max_tokens=1000,
                     temperature=0.4,
@@ -333,7 +355,7 @@ class NanoCodeREPL:
         con.line("  /clear             очистить контекст диалога")
         con.line("  /exit              выход (также Ctrl+D или Ctrl+C)")
         con.dim(
-            "  Мини-лог «время │ действие» показывает, что делает NanoCode сейчас; "
+            "  Мини-лог «время │ действие» показывает, что NanoCode делает сейчас; "
             "«thinking •••» — ожидание ответа ИИ."
         )
         con.dim(
@@ -344,6 +366,7 @@ class NanoCodeREPL:
             "  Файлы: /workspace <путь>, /files, /create <путь> <описание>, "
             "/edit <путь> <инструкция>, /presentation <тема>"
         )
+        con.dim("  Поиск: /search <запрос> — поиск в интернете")
 
     # -------------------------------------------------------------- files
     def _cmd_workspace(self, text: str) -> None:
@@ -451,6 +474,18 @@ class NanoCodeREPL:
             con.error(str(exc))
             return
         con.ok(f"Презентация создана: {path}")
+
+    def _cmd_search(self, text: str) -> None:
+        con = self.console
+        parts = text.strip().split(maxsplit=1)
+        query = parts[1] if len(parts) > 1 else ""
+        if not query:
+            con.warn("Использование: /search <запрос>")
+            return
+        con.step(f"Ищу в интернете: {query}…")
+        with Thinking(con):
+            results = search_web(query)
+        con.line(format_results(results))
 
     def _ai_file_content(self, prompt: str) -> str | None:
         con = self.console
