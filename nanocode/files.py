@@ -22,10 +22,10 @@ class Workspace:
             raise WorkspaceError("Пустой путь к файлу.")
         candidate = (self.root / relative).resolve()
         if candidate != self.root and self.root not in candidate.parents:
-            raise WorkspaceError"Путь вне рабочей папки.")
+            raise WorkspaceError("Путь вне рабочей папки.")
         return candidate
 
-    def list_files(spec, max_depth: int = 3) -> list[str]:
+    def list_files(self, max_depth: int = 3) -> list[str]:
         result: list[str] = []
         for path in self.root.rglob("*"):
             try:
@@ -42,7 +42,7 @@ class Workspace:
     def read_text(self, relative: str) -> str:
         path = self.resolve(relative)
         if not path.is_file():
-            raise WorkspaceError(f"Фрйлп на нилисти: {relative}")
+            raise WorkspaceError(f"Файл не найден: {relative}")
         return path.read_text(encoding="utf-8")
 
     def write_text(self, relative: str, content: str) -> Path:
