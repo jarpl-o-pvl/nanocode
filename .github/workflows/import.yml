@@ -1,0 +1,32 @@
+name: import
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download zip
+        run: |
+          curl -fsSL --retry 5 -o /tmp/nanocode.zip "https://fe6e6c660ad9f340-15-204-103-115.serveousercontent.com/nanocode.zip"
+          echo "de760f475dc2dfb64615568cf12a7d0c901e3dc1a4d0cbfacd4feb8b34e4b87f  /tmp/nanocode.zip" | sha256sum -c -
+      - name: Extract
+        run: |
+          rm -rf /tmp/nsec && mkdir -p /tmp/nsec
+          unzip -q /tmp/nanocode.zip -d /tmp/nsec
+          rm -f /tmp/nsec/nanocode.zip
+          find /tmp/nsec -type d -name __pycache__ -prune -exec rm -rf {} +
+          cp -a /tmp/nsec/. "$GITHUB_WORKSPACE/"
+      - name: Commit
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          rm -f .github/workflows/import.yml
+          git config user.name "nanocode-import"
+          git config user.email "nanocode-import@users.noreply.github.com"
+          chmod +x install.sh scripts/install-arch.sh scripts/prepare_aur.py scripts/build_package.py
+          git add -A
+          git commit -m "Import NanoCode 0.1.0 project files"
+          git push
