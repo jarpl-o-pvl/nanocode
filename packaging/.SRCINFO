@@ -1,0 +1,16 @@
+pkgbase = nanocode
+	pkgdesc = Terminal AI installer with 5 free AI supervisors and 50 agents (pacman/AUR)
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/jarpl-o-pvl/nanocode
+	arch = any
+	license = MIT
+	depends = python>=3.10
+	optdepends = sudo: установка пакетов из официальных репозиториев Arch
+	optdepends = yay: установка пакетов из AUR
+	optdepends = paru: альтернативный AUR-помощник
+	optdepends = ollama: локальные бесплатные модели ИИ
+	source = nanocode-0.1.0.tar.gz::https://github.com/jarpl-o-pvl/nanocode/archive/refs/tags/v0.1.0.tar.gz
+	sha256sums = 041c70bccadb8db934a6b4270773285770b54309ecc4666968f06991f092ddf4
+
+pkgname = nanocode

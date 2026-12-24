@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nanocode"
+version = "0.1.0"
+description = "Terminal AI installer with 5 free AI supervisors and 50 agents (pacman/AUR)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "NanoCode contributors" }]
+dependencies = []
+
+[project.scripts]
+nanocode = "nanocode.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nanocode*"]
